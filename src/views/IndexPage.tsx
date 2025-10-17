@@ -82,6 +82,7 @@ export default function IndexPage() {
                         labels={labels} 
                         values={values} 
                         title="Ingresos" 
+                        formatter={(value) => nfARS.format(value)}
                     />
                 </>
             )}

@@ -22,7 +22,7 @@ ChartJS.register(
     Legend
 )
 
-export function LineChart({ labels, values, title = "Serie" }: { labels: string[]; values: number[]; title?: string }) {
+export function LineChart({ labels, values, title = "Serie", formatter }: { labels: string[]; values: number[]; title?: string; formatter?: (value: number) => string }) {
     const data = useMemo(() => ({ 
         labels, datasets: [{ 
             label: title, 
@@ -31,8 +31,8 @@ export function LineChart({ labels, values, title = "Serie" }: { labels: string[
             fill: true, 
             borderWidth: 2, 
             pointRadius: 0,
-            borderColor: 'rgb(34, 197, 94)', // green-500
-            backgroundColor: 'rgba(34, 197, 94, 0.1)', // green-500 with opacity
+            borderColor: 'rgb(34, 197, 94)',
+            backgroundColor: 'rgba(34, 197, 94, 0.1)',
             pointBackgroundColor: 'rgb(34, 197, 94)',
             pointBorderColor: 'rgb(34, 197, 94)'
         }] 
@@ -46,27 +46,37 @@ export function LineChart({ labels, values, title = "Serie" }: { labels: string[
             tooltip: { 
                 mode: "index" as const, 
                 intersect: false,
-                backgroundColor: 'rgba(15, 23, 42, 0.9)', // slate-900 with opacity
-                titleColor: 'rgb(248, 250, 252)', // slate-50
-                bodyColor: 'rgb(226, 232, 240)', // slate-200
-                borderColor: 'rgb(71, 85, 105)', // slate-600
-                borderWidth: 1
+                backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                titleColor: 'rgb(248, 250, 252)',
+                bodyColor: 'rgb(226, 232, 240)',
+                borderColor: 'rgb(71, 85, 105)',
+                borderWidth: 1,
+                callbacks: {
+                    label: (context) => {
+                        const value = context.parsed.y
+                        if (value === null || value === undefined) {
+                            return `${context.dataset.label}: --`
+                        }
+                        const formattedValue = formatter ? formatter(value) : value.toString()
+                        return `${context.dataset.label}: ${formattedValue}`
+                    }
+                }
             } 
         }, 
         scales: { 
             x: { 
                 grid: { display: false },
-                ticks: { color: 'rgb(148, 163, 184)' }, // slate-400
-                border: { color: 'rgb(71, 85, 105)' } // slate-600
+                ticks: { color: 'rgb(148, 163, 184)' },
+                border: { color: 'rgb(71, 85, 105)' }
             }, 
             y: { 
                 beginAtZero: true,
-                ticks: { color: 'rgb(148, 163, 184)' }, // slate-400
-                border: { color: 'rgb(71, 85, 105)' }, // slate-600
-                grid: { color: 'rgba(71, 85, 105, 0.3)' } // slate-600 with opacity
+                ticks: { color: 'rgb(148, 163, 184)' },
+                border: { color: 'rgb(71, 85, 105)' },
+                grid: { color: 'rgba(71, 85, 105, 0.3)' }
             } 
         } 
-    }), [])
+    }), [formatter])
 
     return (
         <div className="rounded-2xl border border-slate-700 p-4 bg-[color:rgb(2_6_23)]">
